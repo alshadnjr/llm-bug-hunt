@@ -253,10 +253,45 @@ test('without 3D, pictures take the beetles’ place', async ({ page }) => {
   }
   await page.locator('#warm-up .code-lines button').nth(4).click();
   await expect(page.getByText('5 of 5 checks pass')).toBeVisible();
-  // Three.js reports the missing 3D itself. Nothing else may go wrong.
-  const left = problems.get(page).filter((t) => !/WebGL/.test(t));
-  expect(left).toEqual([]);
-  problems.get(page).length = 0;
+});
+
+test('a damaged link still opens the page', async ({ page }) => {
+  await page.goto('/?broken#%');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('the beetle survives losing the graphics card', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'other test browsers may not have 3D');
+  // Phones do this to pages left in the background.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function getContext(type, ...rest) {
+      const context = original.call(this, type, ...rest);
+      if (type === 'webgl2') window.graphics = context;
+      return context;
+    };
+  });
+  await page.reload();
+  const canvas = page.locator('.hero-stage canvas');
+  await expect(canvas).toHaveAttribute('data-live', 'true', { timeout: 20_000 });
+  // Average brightness of the solid pixels. Without its reflections the shell goes dark.
+  const light = () => canvas.evaluate((c) => {
+    const s = document.createElement('canvas'); s.width = 160; s.height = 100;
+    const x = s.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 160, 100);
+    const d = x.getImageData(0, 0, 160, 100).data; let n = 0, sum = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; sum += d[i] + d[i + 1] + d[i + 2]; }
+    return n > 150 ? sum / n / 3 : 0;
+  });
+  await expect.poll(light, { timeout: 25_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(2500);
+  const before = await light();
+  await page.evaluate(() => { window.loser = window.graphics.getExtension('WEBGL_lose_context'); window.loser.loseContext(); });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.loser.restoreContext());
+  await expect.poll(async () => (await light()) / before, { timeout: 25_000 }).toBeGreaterThan(0.85);
+  await page.waitForTimeout(1500);
+  expect((await light()) / before).toBeGreaterThan(0.85);
+  problems.get(page).splice(0, Infinity, ...problems.get(page).filter((t) => !/context/i.test(t)));
 });
 
 test('uses the keyboard from start to finish', async ({ page }) => {

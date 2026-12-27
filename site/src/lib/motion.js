@@ -78,7 +78,7 @@ export function useSmoothScroll() {
 
   // A shared link such as #document-leak arrives before the page has its full height.
   useEffect(() => {
-    const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    const target = document.getElementById(window.location.hash.slice(1));
     if (target) document.fonts.ready.then(() => target.scrollIntoView());
   }, []);
 }

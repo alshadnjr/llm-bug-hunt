@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap, MOTION_OK } from '../lib/motion';
+import { has3D } from '../lib/graphics';
 
 /**
  * A canvas with one live beetle in it.
@@ -74,6 +75,7 @@ export default function Stage({ kind, tall = 9, shade, script, className = '', l
     const leave = (e) => { if (stage && e.pointerType === 'mouse') stage.pointer = null; };
 
     const start = async () => {
+      if (!has3D()) { setFailed(true); return; }
       try {
         const [{ View }, { Beetle }, { KINDS }] = await Promise.all([
           import('../beetle/studio.js'), import('../beetle/Beetle.js'), import('../beetle/kinds.js'),
@@ -111,6 +113,7 @@ export default function Stage({ kind, tall = 9, shade, script, className = '', l
       zone.removeEventListener('pointerdown', poke);
       zone.removeEventListener('pointerleave', leave);
       parts?.stop?.();
+      stage?.view.dispose();
     };
   }, []);
 

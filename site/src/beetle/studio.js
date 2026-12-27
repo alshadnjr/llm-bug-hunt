@@ -7,6 +7,7 @@ import {
 
 const FOV = 24;
 let renderer = null, environment = null;
+const views = new Set();
 
 /** Softboxes for the shell to reflect. Without something to mirror, polished metal looks flat. */
 function lightRoom(gl) {
@@ -36,6 +37,12 @@ export function getRenderer() {
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0, 0);
   environment = lightRoom(renderer);
+  // Phones take the graphics away from a page left in the background. Three.js recovers
+  // the shapes by itself, but the reflections were painted once and need painting again.
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    environment = lightRoom(renderer);
+    views.forEach((view) => { view.scene.environment = environment; });
+  });
   return renderer;
 }
 
@@ -46,6 +53,7 @@ export class View {
     this.tall = tall;
     this.scene = new Scene();
     this.scene.environment = environment;
+    views.add(this);
     this.camera = new PerspectiveCamera(FOV, 1, 1, 200);
     this.scene.add(new HemisphereLight('#ffffff', '#8a7a60', 0.5));
     const sun = new DirectionalLight('#ffffff', 2.6);
@@ -77,6 +85,8 @@ export class View {
   toPixels(x, y) {
     return { x: (x / this.wide + 0.5) * this.width, y: (0.5 - y / this.tall) * this.height };
   }
+
+  dispose() { views.delete(this); }
 
   /** Draws and returns the renderer's canvas. The picture fills its top left corner. */
   render(dpr, follow) {
