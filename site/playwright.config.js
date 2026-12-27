@@ -6,7 +6,9 @@ const chrome = { launchOptions: { executablePath, args: ['--use-gl=angle', '--us
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 60_000,
+  // Generous, because test machines draw the 3D without a graphics card.
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   workers: process.env.CI ? 2 : 3,
   retries: process.env.CI ? 1 : 0,

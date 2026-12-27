@@ -171,7 +171,7 @@ test('nothing spills sideways at any width', async ({ page }) => {
       return { over: document.documentElement.scrollWidth > limit, out: out.map((e) => e.className || e.tagName) };
     });
     // Titles pick new line breaks a moment after the window changes size.
-    await expect.poll(measure, { message: `${width}px`, timeout: 4000 }).toEqual({ over: false, out: [] });
+    await expect.poll(measure, { message: `${width}px` }).toEqual({ over: false, out: [] });
   }
 });
 
