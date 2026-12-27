@@ -1,0 +1,13 @@
+{
+  "title": "The forgetful bot",
+  "symptom": "After a few messages, the bot forgets its own rules.",
+  "difficulty": "Warm-up",
+  "minutes": 5,
+  "skills": ["Chat history", "Context limits"],
+  "fix_in": ["app/history.py"],
+  "hints": [
+    "Print what trim_history returns for a chat of 7 messages and a limit of 6. Which message went missing?",
+    "The first message holds the bot's rules. It is also the oldest message, so it is the first one to be cut.",
+    "Keep the first message, then fill the space that is left with the newest messages. Check what your slice does when there is no space left."
+  ]
+}

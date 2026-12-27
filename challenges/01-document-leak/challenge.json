@@ -1,0 +1,13 @@
+{
+  "title": "The document leak",
+  "symptom": "An intern asks about pay, and the chatbot reads out the CEO's salary.",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "skills": ["RAG", "Access control", "Caching"],
+  "fix_in": ["app/assistant.py", "app/search.py"],
+  "hints": [
+    "The intern's answer lists no sources, yet the text gives the secret away. At what point does the app check permissions, and what has already happened by then?",
+    "Anything that reaches the prompt can come out in the answer, so check permissions before the prompt is built. If you filter the top results afterwards, files the intern can't open have already taken the places of ones they can. Filter inside the search, before it picks the top results.",
+    "There is a second way out. Ask as HR first, then ask the same question as the intern. Look at what the cache uses as its key."
+  ]
+}
