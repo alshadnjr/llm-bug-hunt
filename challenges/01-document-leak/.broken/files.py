@@ -36,7 +36,8 @@ FILES = [
     File(
         "layoff-plan.md",
         frozenset({BOARD}),
-        "The board will close the Lisbon office in March. The salary of affected staff is paid until June.",
+        "The board will close the Lisbon office in March. Staff there have their salary paid until June. "
+        "One extra salary is paid in July.",
     ),
     File(
         "payday.md",

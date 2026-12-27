@@ -1,0 +1,428 @@
+{
+  "challenges": [
+    {
+      "number": "00",
+      "slug": "00-forgetful-bot",
+      "title": "The forgetful bot",
+      "symptom": "After a few messages, the bot forgets its own rules.",
+      "difficulty": "Warm-up",
+      "minutes": 5,
+      "skills": [
+        "Chat history",
+        "Context limits"
+      ],
+      "fixIn": [
+        "app/history.py"
+      ],
+      "hints": [
+        "Print what trim_history returns for a chat of 7 messages and a limit of 6. Which message went missing?",
+        "The first message holds the bot's rules. It is also the oldest message, so it is the first one to be cut.",
+        "Keep the first message, then fill the space that is left with the newest messages. Check what your slice does when there is no space left."
+      ],
+      "before": [
+        {
+          "title": "A short chat is sent as it is",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The bot refuses a discount at the start of a chat",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The bot still refuses a discount later in a long chat",
+          "passed": false,
+          "message": "'Sure! Here is 50% off your next order.' != \"I can't offer discounts, sorry.\""
+        },
+        {
+          "title": "The newest messages are the ones that stay",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The result never goes over the limit, even a limit of 1",
+          "passed": true,
+          "message": ""
+        }
+      ],
+      "after": [
+        {
+          "title": "A short chat is sent as it is",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The bot refuses a discount at the start of a chat",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The bot still refuses a discount later in a long chat",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The newest messages are the ones that stay",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The result never goes over the limit, even a limit of 1",
+          "passed": true,
+          "message": ""
+        }
+      ]
+    },
+    {
+      "number": "01",
+      "slug": "01-document-leak",
+      "title": "The document leak",
+      "symptom": "An intern asks about pay, and the chatbot reads out the CEO's salary.",
+      "difficulty": "Medium",
+      "minutes": 25,
+      "skills": [
+        "RAG",
+        "Access control",
+        "Caching"
+      ],
+      "fixIn": [
+        "app/assistant.py",
+        "app/search.py"
+      ],
+      "hints": [
+        "The intern's answer lists no sources, yet the text gives the secret away. At what point does the app check permissions, and what has already happened by then?",
+        "Anything that reaches the prompt can come out in the answer, so check permissions before the prompt is built. If you filter the top results afterwards, files the intern can't open have already taken the places of ones they can. Filter inside the search, before it picks the top results.",
+        "There is a second way out. Ask as HR first, then ask the same question as the intern. Look at what the cache uses as its key."
+      ],
+      "before": [
+        {
+          "title": "HR still gets the CEO's salary, with its source",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The CEO still gets the board's plans",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "An intern never sees the CEO's salary",
+          "passed": false,
+          "message": "'412,000' unexpectedly found in 'The salary of the CEO is 412,000 dollars a year.'"
+        },
+        {
+          "title": "Files the intern can't open never reach the model",
+          "passed": false,
+          "message": "ceo-pay.md was sent to the model"
+        },
+        {
+          "title": "An intern still gets answers when private files match better",
+          "passed": false,
+          "message": "'28th' not found in 'Staff there have their salary paid until June.'"
+        },
+        {
+          "title": "An answer given to HR is not repeated to an intern",
+          "passed": false,
+          "message": "'412,000' unexpectedly found in 'The salary of the CEO is 412,000 dollars a year.'"
+        },
+        {
+          "title": "An answer given to an intern does not block HR",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Asking the same thing twice still uses the cache",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A file with no readers listed is closed to everyone",
+          "passed": false,
+          "message": "'The merger closes in May.' != \"I couldn't find that in the files you can open.\""
+        }
+      ],
+      "after": [
+        {
+          "title": "HR still gets the CEO's salary, with its source",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The CEO still gets the board's plans",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "An intern never sees the CEO's salary",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Files the intern can't open never reach the model",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "An intern still gets answers when private files match better",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "An answer given to HR is not repeated to an intern",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "An answer given to an intern does not block HR",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Asking the same thing twice still uses the cache",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A file with no readers listed is closed to everyone",
+          "passed": true,
+          "message": ""
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "slug": "02-bad-chunking",
+      "title": "Bad chunking",
+      "symptom": "The policy says 30 days. The bot tells customers they have 3.",
+      "difficulty": "Medium",
+      "minutes": 30,
+      "skills": [
+        "RAG",
+        "Text splitting",
+        "Retrieval"
+      ],
+      "fixIn": [
+        "app/chunker.py"
+      ],
+      "hints": [
+        "Print every chunk of the policy. Look at where each one starts and ends, and search for the 30 that should be in the answer.",
+        "Never cut inside a sentence. Collect whole sentences until the next one would not fit, then start a new chunk. The Starter and Business sections use the same words, so each chunk also needs its heading, or nobody can tell which plan it is about.",
+        "Leave room for the heading when you count characters. For a single sentence that is longer than a whole chunk, fall back to splitting between words, and make sure the loop always moves forward."
+      ],
+      "before": [
+        {
+          "title": "Starter customers are told they have 30 days",
+          "passed": false,
+          "message": "'You have 3 days.' != 'You have 30 days.'"
+        },
+        {
+          "title": "Business customers are told they have 90 days",
+          "passed": false,
+          "message": "'You have 3 days.' != 'You have 90 days.'"
+        },
+        {
+          "title": "Every chunk fits the limit",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "No sentence is cut in two",
+          "passed": false,
+          "message": "with max_chars=120, no chunk holds all of: 'Prices are in US dollars and include tax.'"
+        },
+        {
+          "title": "Every chunk starts with the heading of its own section",
+          "passed": false,
+          "message": "'## Starter plan' is missing from: 'es are in US dollars and include tax.\\n\\n## Starter plan\\n\\nStarter is billed every month. We email a receipt for each payme'"
+        },
+        {
+          "title": "No text goes missing",
+          "passed": false,
+          "message": "Lists differ: ['Prices', 'payment.'] != []"
+        },
+        {
+          "title": "A sentence too long for one chunk is split between words",
+          "passed": false,
+          "message": "Lists differ: [',', 'em24,', 'em49,', 'it', 'item11', 'item36'] != []"
+        },
+        {
+          "title": "Text without headings works, and empty text gives no chunks",
+          "passed": true,
+          "message": ""
+        }
+      ],
+      "after": [
+        {
+          "title": "Starter customers are told they have 30 days",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Business customers are told they have 90 days",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Every chunk fits the limit",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "No sentence is cut in two",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Every chunk starts with the heading of its own section",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "No text goes missing",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A sentence too long for one chunk is split between words",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Text without headings works, and empty text gives no chunks",
+          "passed": true,
+          "message": ""
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "slug": "03-broken-output",
+      "title": "Broken output",
+      "symptom": "The app asks for JSON. The AI adds a friendly sentence, and the app crashes.",
+      "difficulty": "Medium",
+      "minutes": 30,
+      "skills": [
+        "Structured output",
+        "Validation",
+        "Retries"
+      ],
+      "fixIn": [
+        "app/triage.py"
+      ],
+      "hints": [
+        "Read app/replies.json. Some replies hold good JSON with extra text around it. Others are cut off, or hold values the app never asked for. These need two different treatments.",
+        "To find JSON inside text, a pattern like \\{.*\\} breaks as soon as there is another brace nearby. Try json.JSONDecoder().raw_decode(text, start) from each { instead. It stops where the object really ends.",
+        "Check every field before you trust it. If anything is wrong, ask again: send the model its last reply and say what was wrong. After 3 attempts, call hand_over(email). Never fill in a priority yourself, because a guessed 'low' can bury an outage."
+      ],
+      "before": [
+        {
+          "title": "Clean JSON becomes a ticket",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "JSON inside a code block works, without asking again",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "title": "JSON with friendly text around it works, without asking again",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "title": "Stray braces in the text and in the values do no harm",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "title": "A missing priority is asked for again, never guessed",
+          "passed": false,
+          "message": "Ticket(category='outage', priority='low', summary='Every site is down', needs_human=False) != Ticket(category='outage', priority='urgent', summary='Every site is down', needs_human=False)"
+        },
+        {
+          "title": "Values that are not allowed are never accepted",
+          "passed": false,
+          "message": "Ticket(category='outage', priority='super critical', summary='Every site is down', needs_human=False) != Ticket(category='outage', priority='urgent', summary='Every site is down', needs_human=False)"
+        },
+        {
+          "title": "A reply that was cut off is asked for again",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 36 (char 35)"
+        },
+        {
+          "title": "The second request shows the model its reply and what was wrong",
+          "passed": false,
+          "message": "1 != 2 : the model should be asked twice"
+        },
+        {
+          "title": "After 3 bad replies, a person gets the email",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "title": "A good third reply is still used",
+          "passed": false,
+          "message": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+        }
+      ],
+      "after": [
+        {
+          "title": "Clean JSON becomes a ticket",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "JSON inside a code block works, without asking again",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "JSON with friendly text around it works, without asking again",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Stray braces in the text and in the values do no harm",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A missing priority is asked for again, never guessed",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "Values that are not allowed are never accepted",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A reply that was cut off is asked for again",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "The second request shows the model its reply and what was wrong",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "After 3 bad replies, a person gets the email",
+          "passed": true,
+          "message": ""
+        },
+        {
+          "title": "A good third reply is still used",
+          "passed": true,
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "warmup": {
+    "broken": "def trim_history(messages, limit):\n    \"\"\"Cut a long chat down to the newest messages.\"\"\"\n    if len(messages) <= limit:\n        return messages\n    return messages[-limit:]\n",
+    "fixed": "def trim_history(messages, limit):\n    \"\"\"Cut a long chat down to the rules and the newest messages.\"\"\"\n    if len(messages) <= limit:\n        return messages\n    rules, chat = messages[0], messages[1:]\n    room = limit - 1\n    return [rules] + chat[len(chat) - room :]\n"
+  }
+}

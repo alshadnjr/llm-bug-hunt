@@ -12,6 +12,7 @@ import json
 import sys
 import traceback
 import unittest
+import unittest.util
 from pathlib import Path
 
 
@@ -32,7 +33,10 @@ def plain(message: str) -> str:
     """unittest adds a character diff under the first line. It is noise here."""
     first, *rest = message.strip().splitlines() or [""]
     notes = [line[2:].strip() if line.startswith(": ") else "" for line in rest]
-    return " ".join(filter(None, [first, *notes]))
+    text = " ".join(filter(None, [first, *notes]))
+    for prefix in ("False is not true : ", "True is not false : "):
+        text = text.removeprefix(prefix)
+    return text
 
 
 class Recorder(unittest.TestResult):
@@ -102,6 +106,7 @@ class Recorder(unittest.TestResult):
 def main() -> None:
     folder = Path(sys.argv[1]).resolve()
     sys.dont_write_bytecode = True
+    unittest.util._MAX_LENGTH = 400  # the default cuts useful values down to "[25 chars]"
     sys.path.insert(0, str(folder))
     with open(sys.argv[2], "w", encoding="utf-8") as stream:
         recorder = Recorder(folder, stream)

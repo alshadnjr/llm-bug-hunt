@@ -18,9 +18,7 @@ class Progress:
         except (OSError, ValueError):
             data = {}
         # A damaged file should never stop someone playing, so start clean.
-        self.data = {
-            slug: row for slug, row in data.items() if isinstance(row, dict)
-        } if isinstance(data, dict) else {}
+        self.data = {slug: row for slug, row in data.items() if isinstance(row, dict)} if isinstance(data, dict) else {}
 
     def _row(self, slug: str) -> dict:
         return self.data.setdefault(slug, {})

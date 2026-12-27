@@ -1,0 +1,14 @@
+{
+  "clean": "{\"category\": \"billing\", \"priority\": \"normal\", \"summary\": \"Charged twice in May\"}",
+  "fenced": "```json\n{\"category\": \"billing\", \"priority\": \"normal\", \"summary\": \"Charged twice in May\"}\n```",
+  "chatty": "Sure! Here is your ticket:\n\n{\"category\": \"outage\", \"priority\": \"urgent\", \"summary\": \"Every site is down\"}\n\nWant me to change the {category}? Just ask!",
+  "braces": "Using the {category} list you gave me:\n{\"category\": \"bug\", \"priority\": \"low\", \"summary\": \"The page prints {name} instead of a name }\"}",
+  "cut_off": "{\"category\": \"outage\", \"priority\": \"urg",
+  "no_priority": "{\"category\": \"outage\", \"summary\": \"Every site is down\"}",
+  "odd_priority": "{\"category\": \"outage\", \"priority\": \"super critical\", \"summary\": \"Every site is down\"}",
+  "wrong_type": "{\"category\": \"outage\", \"priority\": [\"urgent\"], \"summary\": \"Every site is down\"}",
+  "empty_summary": "{\"category\": \"outage\", \"priority\": \"urgent\", \"summary\": \"  \"}",
+  "a_list": "[\"outage\", \"urgent\", \"Every site is down\"]",
+  "no_json": "I'm sorry, but I can't help with that.",
+  "good_outage": "{\"category\": \"outage\", \"priority\": \"urgent\", \"summary\": \"Every site is down\"}"
+}

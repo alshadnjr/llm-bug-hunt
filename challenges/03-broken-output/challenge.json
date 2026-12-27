@@ -1,0 +1,13 @@
+{
+  "title": "Broken output",
+  "symptom": "The app asks for JSON. The AI adds a friendly sentence, and the app crashes.",
+  "difficulty": "Medium",
+  "minutes": 30,
+  "skills": ["Structured output", "Validation", "Retries"],
+  "fix_in": ["app/triage.py"],
+  "hints": [
+    "Read app/replies.json. Some replies hold good JSON with extra text around it. Others are cut off, or hold values the app never asked for. These need two different treatments.",
+    "To find JSON inside text, a pattern like \\{.*\\} breaks as soon as there is another brace nearby. Try json.JSONDecoder().raw_decode(text, start) from each { instead. It stops where the object really ends.",
+    "Check every field before you trust it. If anything is wrong, ask again: send the model its last reply and say what was wrong. After 3 attempts, call hand_over(email). Never fill in a priority yourself, because a guessed 'low' can bury an outage."
+  ]
+}

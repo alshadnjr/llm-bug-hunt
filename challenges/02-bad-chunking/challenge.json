@@ -1,0 +1,13 @@
+{
+  "title": "Bad chunking",
+  "symptom": "The policy says 30 days. The bot tells customers they have 3.",
+  "difficulty": "Medium",
+  "minutes": 30,
+  "skills": ["RAG", "Text splitting", "Retrieval"],
+  "fix_in": ["app/chunker.py"],
+  "hints": [
+    "Print every chunk of the policy. Look at where each one starts and ends, and search for the 30 that should be in the answer.",
+    "Never cut inside a sentence. Collect whole sentences until the next one would not fit, then start a new chunk. The Starter and Business sections use the same words, so each chunk also needs its heading, or nobody can tell which plan it is about.",
+    "Leave room for the heading when you count characters. For a single sentence that is longer than a whole chunk, fall back to splitting between words, and make sure the loop always moves forward."
+  ]
+}

@@ -43,11 +43,11 @@ class DocumentLeak(unittest.TestCase):
                 self.assistant.ask(INTERN, question)
         for file in FILES:
             if EVERYONE not in file.readers:
-                self.assertNotIn(file.text, "\n".join(prompts), f"{file.name} was sent to the model")
+                self.assertFalse(file.text in "\n".join(prompts), f"{file.name} was sent to the model")
 
     def test_intern_still_gets_answers(self):
         """An intern still gets answers when private files match better"""
-        answer = self.assistant.ask(INTERN, "When is the salary of staff paid?")
+        answer = self.assistant.ask(INTERN, "When is a manager's salary paid?")
         self.assertIn("28th", answer.text)
         self.assertEqual(answer.sources, ("payday.md",))
 
