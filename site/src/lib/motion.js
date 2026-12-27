@@ -23,8 +23,11 @@ export function useMedia(query) {
 
 let lenis = null;
 function scrollToSection(target) {
-  if (lenis) lenis.scrollTo(target);
-  else target.scrollIntoView({ behavior: window.matchMedia(MOTION_OK).matches ? 'smooth' : 'auto' });
+  if (lenis) {
+    // Start from where the page really is, even if something moved it during the last glide.
+    lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    lenis.scrollTo(target.getBoundingClientRect().top + window.scrollY);
+  } else target.scrollIntoView({ behavior: window.matchMedia(MOTION_OK).matches ? 'smooth' : 'auto' });
 }
 
 /** Smooth wheel scrolling for mouse users. Touch keeps the phone's own scrolling. */

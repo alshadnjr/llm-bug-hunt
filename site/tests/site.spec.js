@@ -153,6 +153,20 @@ test('every card on the picture wall opens its bug', async ({ page }) => {
   }
 });
 
+test('a link still lands exactly when the page was moved halfway through a glide', async ({ page }) => {
+  await page.evaluate(async (pause) => {
+    const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    document.querySelector('a[href="#how-it-works"]').click();
+    await wait(250);
+    window.scrollTo({ top: 600, behavior: 'instant' }); // the scroll bar, or a browser extension
+    if (pause) await wait(pause);
+    document.querySelector('.document-leak-card a').click();
+  }, isPhone(page) ? 120 : 0); // a browser's own smooth scrolling can't restart in the same instant
+  await arrivesAt(page, 'document-leak');
+  await page.waitForTimeout(600);
+  await arrivesAt(page, 'document-leak');
+});
+
 test('beetles on the wall look at the mouse or finger, and rest again', async ({ page }) => {
   const card = page.locator('.document-leak-card a');
   const beetle = card.locator('img');
