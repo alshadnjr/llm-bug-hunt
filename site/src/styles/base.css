@@ -1,0 +1,36 @@
+@property --w { syntax: '<number>'; inherits: true; initial-value: 125; }
+
+/* One flat colour per section, like the labels on old matchboxes. */
+:root {
+  --marigold: #f7b515; --pine: #0d2018; --pink: #f6b7cc; --sky: #b9d7f5; --coral: #f4745a; --lime: #cfe86b;
+  --display: 'Mona Sans Variable', 'Arial Black', sans-serif;
+  --text: 'Mona Sans Variable', system-ui, sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, monospace;
+  --pad: clamp(20px, 4vw, 72px);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--marigold); color: var(--pine); font: 450 1.0625rem/1.55 var(--text);
+  font-variant-ligatures: none; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.18em; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+svg { display: block; flex: none; }
+code { font-family: var(--mono); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+[tabindex='-1']:focus { outline: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: fixed; top: 10px; left: 10px; z-index: 60; padding: 12px 18px; background: var(--pine); color: #fff; transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
