@@ -253,4 +253,10 @@ dt { font-weight: 750; }
   .said-policy, .zero { display: none !important; }
   .said-bot { position: static; }
   .fact .gap { width: 0; }
+  /* Without scrolling effects, each step shows its own terminal. */
+  .how-side { display: none; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .steps li { min-height: 0; padding-bottom: 56px; }
+  .steps li[data-on='false'] { opacity: 1; }
+  .steps .terminal { display: block; min-height: 0; max-width: 860px; margin-top: 22px; }
 }

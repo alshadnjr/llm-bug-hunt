@@ -212,6 +212,7 @@ test('reduced motion shows everything, standing still', async ({ page }) => {
   if (await page.locator('.hero-stage .stage-still').count() === 0) await expect(hero).toHaveAttribute('data-live', 'true', { timeout: 20_000 });
   await expect(page.locator('.hero-copy')).toBeVisible();
   await expect(page.getByText('Nothing crashed. The answer is just wrong.').last()).toBeVisible();
+  await expect(page.locator('.steps .terminal:visible')).toHaveCount(4);
   const height = await page.locator('#why').evaluate((e) => e.offsetHeight / innerHeight);
   expect(height).toBeLessThan(1.6);
   const before = await hero.evaluate((c) => c.toDataURL());

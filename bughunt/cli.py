@@ -116,9 +116,13 @@ def cmd_solution(args, progress: Progress, style: Style) -> int:
     challenge = store.find(args.challenge)
     if not progress.solved(challenge.slug) and not args.yes:
         question = f"You haven't caught {challenge.number} yet. Show the answer anyway? [y/N] "
-        if not sys.stdin.isatty():
+        try:
+            reply = input(question) if sys.stdin.isatty() else None
+        except EOFError:  # on Windows, an empty input can still claim to be a terminal
+            reply = None
+        if reply is None:
             raise HuntError(f"{challenge.number} isn't solved yet. Add --yes to see the answer anyway.")
-        if input(question).strip().lower() not in ("y", "yes"):
+        if reply.strip().lower() not in ("y", "yes"):
             print("Good call. Keep hunting.")
             return 0
     folder = challenge.solution.relative_to(store.ROOT).as_posix()

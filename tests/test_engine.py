@@ -188,6 +188,22 @@ class Commands(TempCase):
         self.assertNotIn("cache key", refused.stdout + refused.stderr)
         self.assertIn("cache key", self.hunt("solution", "1", "--yes").stdout)
 
+    def test_solution_question(self):
+        answers = {"y": (0, True), "n": (0, False), "": (0, False), EOFError: (2, False)}
+        for answer, (code, shown) in answers.items():
+            out = io.StringIO()
+            reply = {"side_effect": answer} if answer is EOFError else {"return_value": answer}
+            with (
+                self.subTest(answer=answer),
+                mock.patch.dict(os.environ, HUNT_HOME=str(self.temp)),
+                mock.patch("builtins.input", **reply),
+                mock.patch("sys.stdin.isatty", return_value=True),
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                self.assertEqual(cli.main(["solution", "1"]), code)
+                self.assertEqual("cache key" in out.getvalue(), shown)
+
     def test_bad_input_is_explained(self):
         result = self.hunt("test", "42")
         self.assertEqual(result.returncode, 2)

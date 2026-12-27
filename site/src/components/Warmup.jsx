@@ -69,7 +69,7 @@ export default function Warmup() {
     if (document.activeElement?.closest('.warm')) requestAnimationFrame(() => again.current?.focus({ preventScroll: true }));
   };
   const guess = (i) => {
-    if (i === BUG) return solve('Caught it. This keeps the newest messages, and the rules are the oldest. The fix sets the rules aside first.');
+    if (i === BUG) return solve('Caught it. Line 5 kept the newest messages, and the rules are the oldest. The fix sets the rules aside first.');
     setGuesses((g) => (g.includes(i) ? g : [...g, i]));
     return setSaid(ALIBIS[i]);
   };
@@ -136,7 +136,7 @@ export default function Warmup() {
           <div className="actions">
             {solved
               ? <button type="button" className="btn" ref={again} onClick={reset}>Play again</button>
-              : <button type="button" className="btn" onClick={() => solve('It was line 5. It keeps the newest messages, and the rules are the oldest. The fix sets the rules aside first.')}>Show me the bug</button>}
+              : <button type="button" className="btn" onClick={() => solve('It was line 5. It kept the newest messages, and the rules are the oldest. The fix sets the rules aside first.')}>Show me the bug</button>}
           </div>
           <div className="checks">
             <h3>{done} of {checks.length} checks pass</h3>
