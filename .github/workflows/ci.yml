@@ -85,3 +85,12 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: The public page and its files load
+        env:
+          PAGE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PAGE" -o page.html
+          grep -q "<title>LLM Bug Hunt" page.html
+          grep -oE '(src|href)="\./[^"]+"' page.html | sed -E 's/.*"\.\/(.*)"/\1/' | while read -r file; do
+            curl -fsS --retry 3 --retry-all-errors -o /dev/null -w "%{http_code} $file\n" "$PAGE$file"
+          done

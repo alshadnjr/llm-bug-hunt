@@ -21,7 +21,7 @@ export default function Statement() {
         <p className="sr-only">The policy says you have 30 days. The bot says you have 3 days. Nothing crashed. The answer is just wrong. Three broken AI apps are waiting for you.</p>
         <div aria-hidden="true">
           <p className="said"><span className="said-policy">The policy says</span><span className="said-bot">The bot says</span></p>
-          <p className="fact"><b>You have 3<span className="gap"><span className="zero">0</span></span> days</b></p>
+          <p className="fact"><b><span className="keep">You have</span> <span className="keep">3<span className="gap"><span className="zero">0</span></span> days</span></b></p>
           <div className="fact-after">
             <p className="rise"><span>Nothing crashed. The answer is just wrong.</span></p>
             <p className="rise"><span>Three broken AI apps are waiting for you.</span></p>

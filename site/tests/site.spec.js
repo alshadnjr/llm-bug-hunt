@@ -160,17 +160,31 @@ test('a shared link opens at its challenge', async ({ page }) => {
 });
 
 test('nothing spills sideways at any width', async ({ page }) => {
+  // Titles widen as they are scrolled past, so check them at their widest.
+  await page.addStyleTag({ content: '.headline, .fact b { --w: 125 !important; }' });
   for (const [width, height] of [[320, 568], [375, 667], [430, 932], [667, 375], [768, 1024], [901, 700], [1024, 768], [1440, 900], [2560, 1300]]) {
     await page.setViewportSize({ width, height });
-    await page.waitForTimeout(120);
-    const wide = await page.evaluate(() => {
+    const measure = () => page.evaluate(() => {
       const limit = document.documentElement.clientWidth + 1;
       const names = 'h1 b, .headline .line, .btn, .command, .code, .terminal, .lead, .checks li, .hero-copy';
-      const out = [...document.querySelectorAll(names)].filter((e) => e.offsetWidth && e.getBoundingClientRect().right > limit);
-      return { page: document.documentElement.scrollWidth - limit, out: out.map((e) => e.className || e.tagName) };
+      const out = [...document.querySelectorAll(names)].filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > limit || (e.matches('.line') && e.scrollWidth > e.clientWidth + 1)));
+      return { over: document.documentElement.scrollWidth > limit, out: out.map((e) => e.className || e.tagName) };
     });
-    expect(wide.page, `${width}px`).toBeLessThanOrEqual(0);
-    expect(wide.out, `${width}px`).toEqual([]);
+    // Titles pick new line breaks a moment after the window changes size.
+    await expect.poll(measure, { message: `${width}px`, timeout: 4000 }).toEqual({ over: false, out: [] });
+  }
+});
+
+test('“30 days” never breaks in two', async ({ page }) => {
+  for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => { const s = document.getElementById('why'); window.scrollTo({ top: s.offsetTop + s.offsetHeight * 0.3, behavior: 'instant' }); });
+    await page.waitForTimeout(900);
+    const parts = await page.locator('.fact .keep').evaluateAll((all) => all.map((e) => ({ lines: e.getClientRects().length, right: e.getBoundingClientRect().right })));
+    for (const part of parts) {
+      expect(part.lines).toBe(1);
+      expect(part.right).toBeLessThanOrEqual(width);
+    }
   }
 });
 
@@ -296,8 +310,10 @@ test('the beetle survives losing the graphics card', async ({ page, browserName 
 
 test('uses the keyboard from start to finish', async ({ page }) => {
   test.skip(isPhone(page));
+  const skip = page.getByRole('link', { name: 'Skip to the first bug' });
+  await expect(skip).toBeAttached(); // React has drawn the page
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to the first bug' })).toBeFocused();
+  await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
   await arrivesAt(page, 'warm-up');
   await page.locator('#warm-up .code-lines button').nth(4).focus();

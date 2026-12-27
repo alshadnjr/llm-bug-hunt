@@ -32,7 +32,7 @@ export default function Command({ text, label = text }) {
   const word = { ready: 'Copy', copied: 'Copied', failed: 'Select it by hand' }[state];
   return (
     <button type="button" className="command" onClick={copy}>
-      <code>{label}</code>
+      <code>{label.match(/[^/]*\/+|[^/]+$/g).map((part) => <React.Fragment key={part}>{part}<wbr /></React.Fragment>)}</code>
       <span className="command-state">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={state} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -18, opacity: 0 }} transition={{ duration: 0.22 }}>
