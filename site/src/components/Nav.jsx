@@ -10,7 +10,7 @@ const ITEMS = [
   { id: 'how-it-works', label: 'How it works' },
 ];
 const PLATES = CHALLENGES.map((c) => c.slug.slice(3));
-const groupOf = (id) => (PLATES.includes(id) ? 'challenges' : id);
+const groupOf = (id) => (id === 'collection' || PLATES.includes(id) ? 'challenges' : id);
 
 export default function Nav({ active }) {
   const [hidden, setHidden] = useState(false);

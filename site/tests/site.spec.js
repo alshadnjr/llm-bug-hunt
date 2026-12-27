@@ -140,6 +140,41 @@ for (const c of challenges) {
   });
 }
 
+test('every card on the picture wall opens its bug', async ({ page }) => {
+  const cards = page.locator('#collection .card a');
+  await expect(cards).toHaveCount(HUNT.challenges.length);
+  for (const [i, bug] of HUNT.challenges.entries()) {
+    const card = cards.nth(i);
+    await expect(card).toContainText(bug.title);
+    await expect(card).toContainText(`${bug.minutes} minutes`);
+    await card.scrollIntoViewIfNeeded();
+    if (isPhone(page)) await card.tap(); else await card.click();
+    await arrivesAt(page, i ? idOf(bug) : 'warm-up');
+  }
+});
+
+test('beetles on the wall look at the mouse or finger, and rest again', async ({ page }) => {
+  const card = page.locator('.document-leak-card a');
+  const beetle = card.locator('img');
+  const angle = () => beetle.evaluate((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return (Math.atan2(m.b, m.a) * 180) / Math.PI; });
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1800); // the reveal
+  const pointerType = isPhone(page) ? 'touch' : 'mouse';
+  const box = await beetle.boundingBox();
+  // Straight below the beetle, so it turns its back on where it was looking.
+  await card.dispatchEvent('pointermove', { pointerType, clientX: box.x + box.width / 2, clientY: box.y + box.height });
+  await expect.poll(async () => Math.abs(await angle())).toBeGreaterThan(150);
+  await card.dispatchEvent('pointerout', { pointerType });
+  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(4);
+});
+
+test('solving the warm-up marks its card as caught', async ({ page }) => {
+  const card = page.locator('.warm-up-card');
+  await expect(card).not.toContainText('You caught it');
+  await page.getByRole('button', { name: 'Show me the bug' }).click();
+  await expect(card).toContainText('You caught it');
+});
+
 test('every copy button copies its own command', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

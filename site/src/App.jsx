@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import Sheet from './components/Sheet';
 import { useActiveSection, useSmoothScroll } from './lib/motion';
@@ -12,6 +12,7 @@ import Start from './components/Start';
 
 export default function App() {
   const active = useActiveSection();
+  const [caught, setCaught] = useState(false);
   useSmoothScroll();
   return (
     <MotionConfig reducedMotion="user">
@@ -20,8 +21,8 @@ export default function App() {
       <main>
         <Hero />
         <Sheet over="marigold"><Statement /></Sheet>
-        <Sheet over="pine"><Warmup /></Sheet>
-        <Challenges />
+        <Sheet over="pine"><Warmup onCaught={() => setCaught(true)} /></Sheet>
+        <Challenges caught={caught} />
         <Sheet over="lime"><HowItWorks /></Sheet>
       </main>
       <Sheet over="pine"><Start /></Sheet>

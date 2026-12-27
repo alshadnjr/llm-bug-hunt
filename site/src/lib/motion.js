@@ -79,7 +79,9 @@ export function useSmoothScroll() {
   // A shared link such as #document-leak arrives before the page has its full height.
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
-    if (target) document.fonts.ready.then(() => target.scrollIntoView());
+    // Titles find their line breaks when the fonts arrive, which can move everything below them.
+    const go = () => target.scrollIntoView({ behavior: 'instant' });
+    if (target) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(go)));
   }, []);
 }
 

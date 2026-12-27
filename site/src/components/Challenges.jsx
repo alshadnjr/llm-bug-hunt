@@ -4,6 +4,7 @@ import { CHALLENGES, folder } from '../lib/links';
 import { EASE, gsap, ScrollTrigger, useMotion } from '../lib/motion';
 import Stage from '../stages/Stage';
 import { babbler, leaker, splitter } from '../stages/scripts';
+import Collection from './Collection';
 import Command from './Command';
 import Headline from './Headline';
 import Magnetic from './Magnetic';
@@ -68,11 +69,11 @@ function Plate({ challenge }) {
   );
 }
 
-export default function Challenges() {
+export default function Challenges({ caught }) {
   return (
     <div id="challenges">
-      <h2 className="sr-only">Challenges</h2>
-      {CHALLENGES.map((c, i) => <Sheet key={c.slug} over={['pink', 'sky', 'coral'][i % 3]}><Plate challenge={c} /></Sheet>)}
+      <Sheet over="pink"><Collection caught={caught} /></Sheet>
+      {CHALLENGES.map((c, i) => <Sheet key={c.slug} over={['pine', 'sky', 'coral'][i % 3]}><Plate challenge={c} /></Sheet>)}
     </div>
   );
 }

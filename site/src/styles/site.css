@@ -4,7 +4,7 @@
 
 /* Section colours. The top bar borrows them through data-ground. */
 .hero, .start, [data-ground='top'], [data-ground='start'] { --bg: var(--marigold); --ink: var(--pine); }
-.statement, .how, [data-ground='why'], [data-ground='how-it-works'] { --bg: var(--pine); --ink: var(--marigold); }
+.statement, .collection, .how, [data-ground='why'], [data-ground='collection'], [data-ground='how-it-works'] { --bg: var(--pine); --ink: var(--marigold); }
 .warm, [data-ground='warm-up'] { --bg: var(--pink); --ink: #35081d; }
 .document-leak, [data-ground='document-leak'] { --bg: var(--sky); --ink: #0b1b3f; }
 .bad-chunking, [data-ground='bad-chunking'] { --bg: var(--coral); --ink: #260703; }
@@ -166,6 +166,29 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12); }
 .tag { flex: none; width: 58px; padding: 3px 0; text-align: center; font-weight: 750; font-size: 0.9375rem; color: #fff; background: #0a5c3b; }
 [data-passed='false'] .tag { background: #b8092f; }
 
+/* Every bug at a glance */
+.collection-top { padding: clamp(96px, 11vw, 176px) var(--pad) clamp(36px, 5vw, 72px); overflow-x: clip; }
+.collection .headline { color: #fff; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: var(--bg); color: var(--ink); }
+.warm-up-card { --bg: var(--pink); --ink: #35081d; }
+.document-leak-card { --bg: var(--sky); --ink: #0b1b3f; }
+.bad-chunking-card { --bg: var(--coral); --ink: #260703; }
+.broken-output-card { --bg: var(--lime); --ink: #17260a; }
+.card a { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: clamp(330px, 68svh, 680px); padding: clamp(14px, 1.8vw, 28px); color: inherit; text-decoration: none; overflow: hidden; }
+.card a:focus-visible { outline-offset: -8px; }
+.card-number { font: 900 clamp(3.4rem, 8.6vw, 9rem)/0.8 var(--display); letter-spacing: -0.04em; transition: transform 0.5s var(--out); }
+.card-beetle { position: relative; flex: 1; min-height: 0; margin: 0 -8%; }
+.card-beetle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; scale: 1; transition: scale 0.5s var(--out); }
+.card-text { position: relative; display: grid; gap: 2px; }
+.card-text b { font: 850 clamp(1.3rem, 1.95vw, 2.1rem)/1.05 var(--display); }
+.card a:active .card-beetle img { scale: 0.94; }
+@media (hover: hover) {
+  .card a:hover .card-beetle img { scale: 1.12; }
+  .card a:hover .card-number { transform: translateY(-10%); }
+  .card a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.16em; }
+}
+
 /* Challenges */
 .plate-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 88px); align-items: center; margin-top: clamp(24px, 3vw, 48px); }
 .plate .stage { height: min(84svh, 820px); }
@@ -227,6 +250,9 @@ dt { font-weight: 750; }
   .steps .terminal { display: block; min-height: 0; margin-top: 22px; }
 }
 @media (max-width: 900px) and (orientation: portrait) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card a { height: clamp(290px, 88vw, 640px); }
+  .card-number { font-size: 17vw; }
   .hero-pin { grid-template-rows: 1fr auto; gap: 22px; padding-top: 68px; }
   .hero-pin { --size: min(27.4vw, 19.6svh); }
   .hero-title { justify-content: center; }

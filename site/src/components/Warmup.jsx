@@ -43,7 +43,7 @@ const Pin = () => (
   </motion.svg>
 );
 
-export default function Warmup() {
+export default function Warmup({ onCaught }) {
   const [limit, setLimit] = useState(6);
   const [solved, setSolved] = useState(false);
   const [guesses, setGuesses] = useState([]);
@@ -64,6 +64,7 @@ export default function Warmup() {
 
   const solve = (text) => {
     setSolved(true);
+    onCaught();
     setSaid(text);
     // The pressed line is replaced by the fixed code, so keep the keyboard close by.
     if (document.activeElement?.closest('.warm')) requestAnimationFrame(() => again.current?.focus({ preventScroll: true }));
