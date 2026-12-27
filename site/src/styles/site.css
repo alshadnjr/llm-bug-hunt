@@ -1,5 +1,6 @@
 /* Each section arrives with a pointed top edge, like closed wing cases, that opens flat. */
-.sheet { background: var(--before); }
+/* The 1px overlap hides the page behind, which showed as a thin line when a section ends between two pixels. */
+.sheet { background: var(--before); margin-top: -1px; }
 .sheet > * { --peak: 0px; clip-path: polygon(0 var(--peak), 50% 0, 100% var(--peak), 100% 100%, 0 100%); }
 
 /* Section colours. The top bar borrows them through data-ground. */
